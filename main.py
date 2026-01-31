@@ -1,39 +1,103 @@
-from ursina import *
+from lib.bearlibterminal import terminal
 
-# create a window
-app = Ursina()
+class Character:
+    def __init__(self, name, profession = None, attributes = None):
+        if profession is None:
+            print("POOP")
+        #something about cycling through each class
+            
+        if attributes is None:
+            self.attribute = Attributes()
+        else:
+            self.attribute = attributes
 
-# most things in ursina are Entities. An Entity is a thing you place in the world.
-# you can think of them as GameObjects in Unity or Actors in Unreal.
-# the first parameter tells us the Entity's model will be a 3d-model called 'cube'.
-# ursina includes some basic models like 'cube', 'sphere' and 'quad'.
+#don't worry about attribute changes yet, take it slow
+class Attributes:
+    def __init__(self, strength=9, dexterity=9, constitution=9, intellect=9, will=9, charisma=9):
+        self.strength = strength
+        self.dexterity = dexterity
+        self.constitution = constitution
+        self.intellect = intellect
+        self.will = will
+        self.charisma = charisma
+    
+    def GetStrengthMod(self):
+        return GetModifier(self.strength)
+        
+    def GetDexterityMod(self):
+        return GetModifier(self.dexterity)
+        
+    def GetConstitutionMod(self):
+        return GetModifier(self.constitution)
+        
+    def GetIntellectMod(self):
+        return GetModifier(self.intellect)
+        
+    def GetWillMod(self):
+        return GetModifier(self.will)
+        
+    def GetCharismaMod(self):
+        return GetModifier(self.charisma)
+    
+    def GetModifier(self, attr):
+        match(attr):
+            case 3:
+                return -3
+            case 4 | 5:
+                return -2
+            case 6 | 7 | 8:
+                return -1
+            case 9 | 10 | 11 | 12:
+                return 0
+            case 13 | 14 | 15:
+                return 1
+            case 16 | 17:
+                return 2
+            case 18:
+                return 3
+            case _:
+                return -99
 
-# the next parameter tells us the model's color should be orange.
+class CharacterClass:
+    def __init__(self):
+        pass
 
-# 'scale_y=2' tells us how big the entity should be in the vertical axis, how tall it should be.
-# in ursina, positive x is right, positive y is up, and positive z is forward.
+class Level0(CharacterClass):
+    def __init__(self):
+        pass
 
-player = Entity(model='cube', color=color.orange, scale_y=2)
-
-# create a function called 'update'.
-# this will automatically get called by the engine every frame.
-
-def update():
-    player.x += held_keys['d'] * time.dt
-    player.x -= held_keys['a'] * time.dt
-
-# this part will make the player move left or right based on our input.
-# to check which keys are held down, we can check the held_keys dictionary.
-# 0 means not pressed and 1 means pressed.
-# time.dt is simply the time since the last frame. by multiplying with this, the
-# player will move at the same speed regardless of how fast the game runs.
+#fix description to be mandatory
+class Proficiency:
+    def __init__(self, name, general=True, description=None):
+        self.name = name
+        self.general = general
+        self.description = description
 
 
-def input(key):
-    if key == 'space':
-        player.y += 1
-        invoke(setattr, player, 'y', player.y-1, delay=.25)
 
+def main():
+    # Open the terminal window
+    terminal.open()
 
-# start running the game
-app.run()
+    # Optional: Configure the window title and size
+    # The configuration system uses a key: value format
+    terminal.set("window.title='BearLibTerminal Python Example'")
+    terminal.set("window.size=40x15")
+
+    # Print text at coordinates (1, 1) (x, y)
+    terminal.printf(1, 1, 'Hello, world!')
+
+    # Refresh the display to show the changes
+    terminal.refresh()
+
+    # Wait until the user presses a key or closes the window
+    # terminal.read() returns the key code of the key pressed
+    # TK_CLOSE is a special code for the window close event
+    while terminal.read() != terminal.TK_CLOSE:
+        pass
+
+    # Close the terminal window when the loop finishes
+    terminal.close()
+
+if __name__ == "__main__":
+    main()
